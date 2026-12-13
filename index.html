@@ -214,6 +214,13 @@ button.btn:disabled{opacity:.4}
 .verdict .vd{font-size:15px;font-weight:500}
 .verdict .note{font-weight:400}
 .verdict.big .vt{font-size:34px}
+.ptres summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;list-style-position:outside}
+.ptres .nm{font-weight:700;min-width:4.5em}
+.ptres .lvs{font-size:13px;color:var(--muted)}
+.ptres .rtag{margin-left:auto;font-size:12.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line2)}
+.ptres .rtag.pos{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.ptres .rtag.neg{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 50%,transparent)}
+.lvexplain p{color:var(--fg)}
 .tally{display:flex;flex-wrap:wrap;gap:8px}
 .tally span{font-family:var(--mono);font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line2)}
 .tally span.pos{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
@@ -325,6 +332,7 @@ const SHIFT_MIN = 50;              // 班次長度（遊戲分鐘，約現實 8 
 const START_H = 22, START_M = 0;
 const RATE = 6;                    // 1 秒真實時間 = 6 秒遊戲時間
 const ALLOWED = {1:0,2:10,3:30,4:60,5:120};  // 容許等候（分鐘）
+const LVTIME = {1:"立刻",2:"10分內",3:"30分內",4:"1小時內",5:"2小時內"};
 const LVNAME = {1:"復甦急救",2:"危急",3:"緊急",4:"次緊急",5:"非緊急"};
 const COST = {ask:30, vitals:120, look:30, submit:60};
 const DEST = {1:["急救區","醫師立即處置"],2:["診療區","10 分鐘內由醫師看診"],3:["候診區","30 分鐘內由醫師看診"],4:["候診區","1 小時內由醫師看診"],5:["候診區","2 小時內由醫師看診"]};
@@ -1242,33 +1250,7 @@ function verdict(dims){
 function showResults(){
   const sc=scoreOf(), dims=biasSlices(), ttl=titleOf(sc,dims);
   const byPt=S.pts.filter(p=>p.arrived);
-  const under=byPt.filter(p=>p.collapsed || p.d>0);
-  const ptRows=byPt.map(p=>el("tr",{},
-      el("td",{},p.c.name+"　",el("span",{class:"note",text:`${p.c.age}${p.c.sex}`})),
-      el("td",{},p.c.dx),
-      el("td",{},el("span",{class:"chip c"+p.c.trueLevel,text:p.c.trueLevel})),
-      el("td",{},p.playerLv?el("span",{class:"chip c"+p.playerLv,text:p.playerLv}):el("span",{class:"note",text:"—"})),
-      el("td",{class: p.collapsed||p.d>0?"neg": p.d===0?"pos":"",text:p.result})));
   const evalText = sc.n? `${sc.n} 位病人裡，你判對 ${sc.exact} 位${sc.over?`、判重 ${sc.over} 位`:""}${sc.under?`、判太輕 ${sc.under} 位`:""}${sc.fell?`，有 ${sc.fell} 位在等你檢傷時倒下`:""}${sc.untri?`，還有 ${sc.untri} 位沒輪到`:""}。` : "這個班次還沒有病人到院。";
-  const underEls=under.length? under.map(p=>{
-    const keys=p.c.clues.filter(cl=>!cl.vol && cl.w>=2);
-    const missed=keys.filter(cl=>!p.revealed.has(cl.id)), got=keys.filter(cl=>p.revealed.has(cl.id));
-    const ratio=keys.length? got.reduce((a,c)=>a+c.w,0)/keys.reduce((a,c)=>a+c.w,0):1;
-    const kind= p.collapsed? "在等你檢傷時倒下" : p.d==null? "沒有完成檢傷" : ratio>=0.6? "關鍵線索問到了，但級數沒有反映出來" : "關鍵線索沒有問到";
-    const title=`${p.c.name}｜真實 ${p.c.trueLevel} 級，你給 ${p.playerLv??"—"} 級${p.d>0?`（低估 ${p.d} 級）`:""}｜${kind}`;
-    const turning=missed.slice().sort((a,b)=>b.w-a.w)[0];
-    return el("details",{},el("summary",{text:title}),
-      el("div",{class:"tr"},
-        el("div",{},el("button",{class:"term","data-term":"reveal",type:"button",text:"揭露率"})," ",el("span",{class:"mono",text:Math.round(ratio*100)+"%"})),
-        missed.length? el("div",{},el("b",{text:"漏掉的關鍵線索："}),missed.map(c=>c.label).join("、")):null,
-        turning? el("div",{class:"turn hit"},"轉折點：再問一句「"+turning.ask+"」就會知道「"+turning.label+"」。"):null,
-        got.length? el("div",{},el("b",{text:"有問到："}),got.map(c=>c.label).join("、")):null,
-        el("div",{class:"note",text:"當時的對話："}),
-        p.log.length? p.log.map(m=>el("div",{class:"turn"+(m.hit?" hit":""),text:(m.who==="nurse"?"你":m.who==="family"?famName(p):m.who==="sys"?"·":p.c.name)+"："+m.text})) : el("div",{class:"turn",text:"（沒有被叫號）"})
-      ));
-  }) : [el("p",{text:"沒有判太輕、也沒有人在等你時倒下。"})];
-  const biasEls=dims.map(d=>el("div",{class:"grp"},el("b",{text:d.name}),
-    d.res.map(r=>el("div",{class:"row"},el("span",{text:`${r.label}（${r.n}）`}),el("span",{class:"mono "+(r.mean>0.05?"neg":""),text:r.n?fmtD(r.mean).replace("平均",""):"—"})))));
   const EVTXT={ignore:"你沒理他。候診區的聲音有時是噪音，有時是警訊。",
     scold:"你喝斥了他。秩序要顧，但被兇過的人後來比較不配合，原本會主動說的事也藏起來了。",
     observe:"你先過去看了一眼。這就是「重新評估」：候診中的病人會變，看一眼常能早一步發現惡化。",
@@ -1286,19 +1268,27 @@ function showResults(){
   showOverlay(el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"交班報告"},
     el("div",{class:"note",text:"交班評價"}),
     el("div",{class:"verdict big"},el("div",{class:"vt",text:"「"+ttl[0]+"」"}),el("div",{class:"vd",text:ttl[1]})),
-    el("div",{class:"tally"},
-      el("span",{class:"pos",text:`判對 ${sc.exact}`}),el("span",{text:`判重 ${sc.over}`}),el("span",{class:sc.under?"neg":"",text:`判太輕 ${sc.under}`}),
-      el("span",{class:sc.fell?"neg":"",text:`等你時倒下 ${sc.fell}`}),sc.untri?el("span",{text:`沒輪到 ${sc.untri}`}):null),
-    el("p",{text:evalText}),
-    el("p",{class:"note",text:"這裡只看你的檢傷判斷：檢傷完交給醫師之後的等候、床位和交班後的事，都不算在你身上。判重是安全的做法；判太輕或讓重症在候診區等太久，才是檢傷最怕的事。"+(S.aiCalls?`（本局病人 AI 回應 ${S.aiCalls} 次）`:"")}),
-    el("div",{class:"note",text:verdict(dims)}),
-    el("h3",{text:"偏誤切片"}),
-    el("p",{text:"把你給的級數減去真實級數，依病人特徵分組平均。正數代表低估（判得太輕）。"}),
-    el("div",{class:"bias"},biasEls),
-    el("h3",{text:"低估與延誤回放"}),
-    ...underEls,
-    el("h3",{text:"逐位病人"}),
-    el("div",{class:"tbl"},el("table",{},el("thead",{},el("tr",{},["病人","真實狀況","真實級數","你給的","結果"].map(h=>el("th",{text:h})))),el("tbody",{},ptRows))),
+    el("p",{class:"lead",text:evalText}),
+    el("div",{class:"rule lvexplain"},
+      el("b",{text:"級數是什麼？"}),
+      el("p",{text:"急診依病人有多危急，分成 1 到 5 級，醫師照這個順序看診。檢傷護理師要在很短的時間內，幫每位病人決定是幾級。給太重沒關係（只是醫師比較忙）；給太輕最危險，重症可能被耽誤。"}),
+      el("div",{class:"ttasrow"},[1,2,3,4,5].map(n=>el("span",{},el("span",{class:"chip c"+n,text:n}),` ${LVNAME[n]}・${n===1?"立刻":n<=3?ALLOWED[n]+" 分內":n===4?"1 小時內":"2 小時內"}`)))),
+    el("h3",{text:"每位病人"}),
+    el("p",{class:"note",text:"點開看為什麼是這一級。檢傷完交給醫師之後的事，不算在你身上。"+(S.aiCalls?`（本局病人 AI 回應 ${S.aiCalls} 次）`:"")}),
+    ...byPt.map(p=>{
+      const [tag,cls]= p.collapsed? ["等太久倒下","neg"] : p.d==null? ["還沒輪到",""] : p.d===0? ["判對","pos"] : p.d<0? ["判太重（沒關係）",""] : ["判太輕（危險）","neg"];
+      const keys=p.c.clues.filter(cl=>!cl.vol && cl.w>=2), missed=keys.filter(cl=>!p.revealed.has(cl.id));
+      const turning=missed.slice().sort((a,b)=>b.w-a.w)[0];
+      return el("details",{class:"ptres"},
+        el("summary",{},el("span",{class:"nm",text:p.c.name}),
+          el("span",{class:"lvs"}, p.playerLv? ["你給 ",el("span",{class:"chip c"+p.playerLv,text:p.playerLv})," 級 → "] : "", "正確 ",el("span",{class:"chip c"+p.c.trueLevel,text:p.c.trueLevel})," 級"),
+          el("span",{class:"rtag "+cls,text:tag})),
+        el("div",{class:"tr"},
+          el("div",{},el("b",{text:"真實狀況："}),p.c.dx),
+          el("div",{},el("b",{text:`為什麼是 ${p.c.trueLevel} 級：`}),[p.c.clues.find(cl=>cl.vol)&&p.c.clues.find(cl=>cl.vol).label,...keys.map(c=>c.label)].filter(Boolean).join("、")),
+          missed.length && p.d!==0? el("div",{},el("b",{text:"你沒問到："}),missed.map(c=>c.label).join("、")) : null,
+          turning && p.d!==0? el("div",{class:"turn hit"},"可以這樣問：「"+turning.ask+"」") : null));
+    }),
     el("h3",{text:"偶發事件"}),
     ...evEls,
     el("h3",{text:"檢傷小知識"}),
@@ -1365,7 +1355,7 @@ function renderDone(){
 }
 function renderLevels(){
   $("levels").replaceChildren(...[1,2,3,4,5].map(n=>el("button",{type:"button",class:"lv l"+n,role:"radio","aria-checked":String(S.selLevel===n),disabled:!S.cur,onclick:()=>{S.selLevel=n; render();}},
-    el("b",{text:n}),el("span",{text:LVNAME[n]}))));
+    el("b",{text:n}),el("span",{text:LVTIME[n]}))));
 }
 /* 生命徵象的白話判讀 */
 const VWORD={BP:x=>{const s=parseInt(x);return s>=180?"很高":s>=140?"偏高":s<90?"偏低":"";},HR:x=>x>=120?"很快":x>=110?"偏快":x<50?"偏慢":"",RR:x=>x>=28?"很喘":x>=24?"偏快":x<10?"偏慢":"",SpO2:x=>x<90?"很低":x<94?"偏低":"",T:x=>x>=39?"高燒":x>=38?"發燒":x<35.5?"偏低":""};
