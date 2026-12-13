@@ -698,7 +698,7 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.fl
 function pickCases(){
   const hi=shuffle(CASES.filter(c=>c.trueLevel<=2)), mid=shuffle(CASES.filter(c=>c.trueLevel===3)), lo=shuffle(CASES.filter(c=>c.trueLevel>=4));
   const pick=[...lo.slice(0,1), ...shuffle([...hi.slice(0,3),...mid.slice(0,1),...lo.slice(1,2)])];
-  let t=0; return pick.map((c,i)=>({...c, arrive: i===0?0:(t+=2+Math.floor(Math.random()*4))}));
+  let t=0; return pick.map((c,i)=>({...c, arrive: i===0?0:(t+=1+Math.floor(Math.random()*3))}));
 }
 function newGame(){
   S = {
@@ -744,7 +744,20 @@ function vitalsOf(p){ return (stageOf(p)>=1 && p.c.vitals2)? p.c.vitals2 : p.c.v
 function famName(p){ return p.c.family? p.c.family.who : ""; }
 
 /* ============ 時間推進與事件 ============ */
+/* 候診區沒人、也沒人在問診時，下一位病人立刻到院，不讓玩家空等 */
+function pullNext(){
+  if(!S||S.ended||S.cur) return;
+  if(S.pts.some(p=>p.arrived && p.status==="waiting")) return;
+  const next=S.pts.filter(p=>!p.arrived).sort((a,b)=>a.c.arrive-b.c.arrive)[0];
+  if(!next) return;
+  const shift=next.c.arrive*60 - S.t;
+  if(shift<=0) return;
+  // 把後面所有人的到院時間一起往前移，間隔不變
+  for(const p of S.pts) if(!p.arrived) p.c.arrive=Math.max(S.t/60, p.c.arrive - shift/60);
+  for(const p of S.pts) if(!p.arrived && S.t>=arriveSec(p)){ p.arrived=true; p.status="waiting"; }
+}
 function advance(sec){
+  pullNext();
   const target=S.t+sec;
   // 逐步推進，確保倒下事件依序觸發
   while(S.t<target && !S.ended){
@@ -986,7 +999,7 @@ function submitTriage(ev){
   animSubmit(p,lv);
   S.cur=null; S.selLevel=null;
   flash("已完成檢傷："+p.c.name);
-  render(); advance(0); render();
+  pullNext(); render(); advance(0); render();
 }
 
 /* ============ 交班結算 ============ */
