@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;min-height:560px;padding-block:12px;gap:10px;pointer-events:none}
+.app{box-sizing:border-box;position:relative;z-index:1;display:flex;flex-direction:column;height:100%;min-height:560px;padding-block:12px;gap:10px;pointer-events:none}
 .app>*{pointer-events:auto}
 
 /* 狀態列 */
@@ -54,7 +54,7 @@ button{cursor:pointer}
 .ctl[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* 三欄 */
-.desk{flex:none;margin-top:auto;height:clamp(330px,50vh,640px);min-height:0;display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(260px,320px);gap:10px}
+.desk{flex:none;margin-top:auto;height:clamp(380px,58vh,700px);min-height:0;display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(260px,320px);gap:10px}
 .col{background:color-mix(in srgb,var(--panel) 91%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;min-width:0}
 .colhead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 .scroll{overflow-y:auto;min-height:0}
@@ -121,16 +121,21 @@ button{cursor:pointer}
 .idle .big{font-size:40px;font-weight:900;color:var(--line2);letter-spacing:.1em}
 
 /* 檢傷單 */
-.form{padding:12px;display:flex;flex-direction:column;gap:14px}
+.form{padding:10px 12px 0;display:flex;flex-direction:column;gap:8px}
+.form .field{gap:4px}
+.form #submitBtn{position:sticky;bottom:0;margin-bottom:0;box-shadow:0 -10px 12px var(--panel)}
+.form .toast:empty{display:none}
+.vnote{font-size:11.5px;color:var(--warn)}
+.vnote:empty{display:none}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>label,.field>.lbl{font-size:11px;letter-spacing:.14em;color:var(--muted)}
-.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.vital{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:5px 7px}
+.vitals{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:4px}
+.vital{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:3px 5px;min-width:0}
 .vital span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
-.vital b{font-family:var(--mono);font-size:15px;font-weight:600}
+.vital b{font-family:var(--mono);font-size:13px;font-weight:600;white-space:nowrap}
 .vital b.abn{color:var(--crit)}
 .vital .vw{display:block;font-style:normal;font-size:11px;color:var(--crit)}
-.notes{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+.notes{display:flex;flex-direction:column;gap:3px;max-height:96px;overflow-y:auto}
 .nt{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:4px 8px}
 .nt .ic{width:14px;text-align:center}
 .nt .tag{margin-left:auto;font-size:10.5px;padding:1px 6px;border-radius:99px;white-space:nowrap}
@@ -141,8 +146,8 @@ button{cursor:pointer}
 .nt.ok .tag{border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
 select{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:8px}
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.lv{border:2px solid var(--line2);background:var(--bg);border-radius:var(--r);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
-.lv b{font-family:var(--mono);font-size:18px}
+.lv{border:2px solid var(--line2);background:var(--bg);border-radius:var(--r);padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.lv b{font-family:var(--mono);font-size:16px}
 .lv span{font-size:10.5px;color:var(--muted)}
 .lv[aria-checked="true"]{border-color:currentColor;background:color-mix(in srgb,currentColor 16%,var(--bg))}
 .lv.l1{color:var(--t1)}.lv.l2{color:var(--t2)}.lv.l3{color:var(--t3)}.lv.l4{color:var(--t4)}.lv.l5{color:var(--t5)}
@@ -164,7 +169,7 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r)
 .glist button:hover{border-color:var(--accent)}
 .choices{display:flex;flex-direction:column;gap:8px}
 .choices button{text-align:left;line-height:1.5}
-.dest{font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
+.dest{font-size:12px;color:var(--muted);padding:0 2px}
 .dest b{color:var(--fg)}
 .know{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .know .rule p{color:var(--fg)}
@@ -302,21 +307,19 @@ details .tr{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:
         <input id="askInput" autocomplete="off" placeholder="輸入你要問的問題，例如：痛多久了？" maxlength="200">
         <button class="btn" id="askBtn" type="submit">問<span class="cost">30秒</span></button>
         <button class="btn ghost" id="vitalBtn" type="button">量生命徵象<span class="cost">2分</span></button>
-        <button class="btn ghost" id="lookBtn" type="button">檢視外觀<span class="cost">30秒</span></button>
       </form>
     </section>
 
     <section class="col" aria-label="檢傷單">
       <div class="colhead"><span>檢傷單</span><span class="mono" id="formWho">—</span></div>
       <form class="form scroll" id="triageForm">
-        <div class="field"><span class="lbl">線索筆記（問出來的重點會自動記在這裡）</span><div class="notes" id="notes"></div></div>
-        <div class="field"><span class="lbl"><button class="term" data-term="vitals" type="button">生命徵象</button>（按「量生命徵象」才會出現）</span><div class="vitals" id="vitals"></div></div>
+        <div class="field"><span class="lbl">線索筆記</span><div class="notes" id="notes"></div></div>
+        <div class="field"><span class="lbl"><button class="term" data-term="vitals" type="button">生命徵象</button>（按「量生命徵象」）</span><div class="vitals" id="vitals"></div><div class="vnote" id="vnote"></div></div>
         <div class="field"><span class="lbl"><button class="term" data-term="ttas" type="button">TTAS 級數</button>　拿不準時<button class="term" data-term="under" type="button">寧可判重</button>　<button class="term" id="cheatBtn" type="button" style="color:var(--accent);font-weight:700">判級小抄</button></span>
           <div class="levels" role="radiogroup" aria-label="TTAS 級數" id="levels"></div></div>
         <div class="dest" id="dest"></div>
         <button class="btn" id="submitBtn" type="submit" disabled>完成檢傷<span class="cost">1分</span></button>
         <div class="toast" id="toast" role="status"></div>
-        <p class="note">送出後不會告訴你對錯，交班時再一起看。</p>
       </form>
     </section>
   </main>
@@ -1390,8 +1393,8 @@ function renderVitals(){
   $("vitals").replaceChildren(...[["BP","血壓"],["HR","心跳"],["RR","呼吸"],["SpO2","血氧"],["T","體溫"]].map(([k,n])=>{
     const w=v? VWORD[k](v[k]) : "";
     return el("div",{class:"vital"},el("span",{},el("button",{class:"term",type:"button","data-term":"v_"+k,text:n})),el("b",{class:w?"abn":"",text:v?String(v[k]).replace(/（.+）/,""):"—"}),w?el("i",{class:"vw",text:w}):null);
-  }),
-    el("div",{class:"vital"},el("span",{text:"備註"}),el("b",{style:"font-size:11px",text:v? (v.note || (/（/.test(v.BP)?v.BP.match(/（(.+)）/)[1]:"—")) :"—"})));
+  }));
+  $("vnote").textContent = v? (v.note || (/（/.test(v.BP)? v.BP.match(/（(.+)）/)[1] : "")) : "";
 }
 function render(){
   if(!S) return;
@@ -1402,7 +1405,7 @@ function render(){
   $("formWho").textContent=p? p.c.name : "—";
   $("submitBtn").disabled=!on||!S.selLevel||S.busy;
   $("dest").replaceChildren(...(S.selLevel&&on? ["送往 ",el("b",{text:DEST[S.selLevel][0]}),"：",DEST[S.selLevel][1]] : ["選好級數後，會依級數送往對應區域。"]));
-  for(const id of ["vitalBtn","lookBtn","askInput"]) $(id).disabled=!on||S.busy;
+  for(const id of ["vitalBtn","askInput"]) $(id).disabled=!on||S.busy;
   $("askBtn").disabled=!on;
   $("askBtn").firstChild.textContent=S.busy?"取消":"問";
   $("askBtn").querySelector(".cost").hidden=!!S.busy;
@@ -2014,7 +2017,6 @@ function bargeIn(p){ interrupt(p,"barge"); }
 /* ============ 啟動 ============ */
 $("askForm").addEventListener("submit",e=>{e.preventDefault(); if(S&&S.busy){ if(S.aiCtl) S.aiCtl.abort(); return; } const v=$("askInput").value; $("askInput").value=""; ask(v);});
 $("vitalBtn").addEventListener("click",takeVitals);
-$("lookBtn").addEventListener("click",look);
 $("triageForm").addEventListener("submit",submitTriage);
 $("glossBtn").addEventListener("click",showGlossary);
 $("cheatBtn").addEventListener("click",showCheat);
