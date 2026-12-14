@@ -54,7 +54,7 @@ button{cursor:pointer}
 .ctl[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* 三欄 */
-.desk{flex:none;margin-top:auto;height:clamp(380px,58vh,700px);min-height:0;display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(260px,320px);gap:10px}
+.desk{flex:none;margin-top:auto;height:clamp(350px,52vh,640px);min-height:0;display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(260px,320px);gap:10px}
 .col{background:color-mix(in srgb,var(--panel) 91%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;min-width:0}
 .colhead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
 .scroll{overflow-y:auto;min-height:0}
@@ -78,7 +78,7 @@ button{cursor:pointer}
 .empty{color:var(--dim);font-size:12.5px;padding:10px;text-align:center}
 
 /* 問診區 */
-.pthead{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.pthead{padding:7px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .pthead h2{margin:0;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .pthead h2 small{font-size:12.5px;color:var(--muted);font-weight:400}
 .look{font-size:12.5px;color:var(--warn)}
@@ -173,13 +173,10 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r)
 .dest b{color:var(--fg)}
 .know{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .know .rule p{color:var(--fg)}
-.know .kc{border:1px solid;border-left-width:5px;letter-spacing:2pt}
-.know .kc b{font-size:15px;letter-spacing:2pt}
-.know .kc p{line-height:1.8}
-.know .k0{--kc:var(--accent)} .know .k1{--kc:var(--t1)} .know .k2{--kc:var(--t3)}
-.know .k3{--kc:var(--t2)} .know .k4{--kc:var(--t4)} .know .k5{--kc:var(--orange)}
-.know .kc{border-color:color-mix(in srgb,var(--kc) 55%,transparent);border-left-color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,var(--panel2))}
-.know .kc b{color:var(--kc)}
+/* 檢傷小知識：淺色底、黑字，行距加寬 */
+.know .kc{background:#eef3f6;border:1px solid #d3dde3}
+.know .kc b{color:#111a20;font-size:15px}
+.know .kc p{color:#1c272e;line-height:1.95}
 .links{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
 .links a{color:var(--accent)}
 .fb{display:flex;flex-direction:column;gap:8px}
@@ -1336,12 +1333,12 @@ function showResults(){
       K("音量不等於嚴重度","大聲喊痛的人不一定危急，安靜忍耐的人也不一定沒事。研究也發現誤判在不同族群、不同時段有系統性差異。")),
     el("h3",{text:"延伸閱讀"}),
     el("div",{class:"links"},
-      L("https://mohw.gov.tw/cp-16-26897-1.html","衛福部｜急診五級檢傷分類說明"),
-      L("https://n.yam.com/Article/20250207395370","急診檢傷分類如何進行？急診五級檢傷分類基準總整理"),
-      L("https://health.udn.com/health/story/5999/9741007","元氣網｜到急診不是先到先看：檢傷怎麼判斷"),
-      L("https://www.sem.org.tw/","台灣急診醫學會"),
-      L("https://tdr.lib.ntu.edu.tw/handle/123456789/55301","臺大論文｜急診五級檢傷病人等候時間與預後之相關性"),
-      L("https://divisionofresearch.kaiserpermanente.org/?p=13494","Kaiser Permanente｜Study examines rates of mistriage"),
+      L("https://ihealth.vghtc.gov.tw/media/466","臺中榮總衛教｜您知道來急診看病需等多久嗎？"),
+      L("https://www.hch.gov.tw/?aid=626&pid=43&page_name=detail&iid=836","臺大醫院新竹分院衛教｜檢傷分類原則"),
+      L("https://www.jah.org.tw/form/index-1.asp?m=3&m1=8&m2=365&gp=361&id=1215","仁愛醫院衛教｜認識急診檢傷分類，急診治療不再「憨憨等」！"),
+      L("https://www.nhi.gov.tw/ch/cp-2655-9ad69-2950-1.html","健保署｜檢傷分類民眾衛教版"),
+      L("https://health.udn.com/health/story/5999/9741007","元氣網｜急診等半小時為何後來的人先看？一次看懂五級檢傷"),
+      L("https://health.businessweekly.com.tw/article/ARTL003014579","良醫健康網｜急診不是「先到先看」！急診科醫師帶你看懂檢傷分類"),
       L("https://health.tvbs.com.tw/medical/306068","TVBS 健康｜女性心肌梗塞的非典型症狀")),
     el("h3",{text:"回饋"}),
     feedbackBlock(sc,ttl),
